@@ -7,7 +7,8 @@ export default function NavBar() {
   return (
     <header className="site-header">
       <Link className="brand" to="/">
-        MediSlot
+        <img alt="" className="brand-mark" height="40" src="/medislot-logo.svg" width="40" />
+        <span>Medi<span className="brand-accent">Slot</span></span>
       </Link>
       <nav className="main-nav" aria-label="Main navigation">
         {token ? (
@@ -20,7 +21,13 @@ export default function NavBar() {
             </button>
           </>
         ) : (
-          <NavLink to="/">Log in</NavLink>
+          <>
+            <NavLink to="/#how-it-works">How it works</NavLink>
+            <NavLink to="/login">Log in</NavLink>
+            <Link className="button button--small" to="/signup">
+              Get started
+            </Link>
+          </>
         )}
       </nav>
     </header>

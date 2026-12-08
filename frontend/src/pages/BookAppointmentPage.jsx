@@ -37,7 +37,7 @@ export default function BookAppointmentPage() {
       .catch((requestError) => {
         if (requestError.status === 401) {
           logout();
-          navigate("/", { replace: true });
+          navigate("/login", { replace: true });
           return;
         }
         if (active) {
@@ -83,7 +83,7 @@ export default function BookAppointmentPage() {
     } catch (requestError) {
       if (requestError.status === 401) {
         logout();
-        navigate("/", { replace: true });
+        navigate("/login", { replace: true });
       } else {
         setError(requestError.message || "Unable to book this appointment.");
       }

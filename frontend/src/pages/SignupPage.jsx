@@ -28,7 +28,7 @@ export default function SignupPage() {
         body: form,
       });
       extractRecord(payload, "user");
-      navigate("/", {
+      navigate("/login", {
         replace: true,
         state: { message: "Account created. Log in to continue." },
       });
@@ -97,7 +97,7 @@ export default function SignupPage() {
         </button>
       </form>
       <p className="signup-prompt">
-        Already registered? <Link to="/">Log in</Link>
+        Already registered? <Link to="/login">Log in</Link>
       </p>
     </section>
   );

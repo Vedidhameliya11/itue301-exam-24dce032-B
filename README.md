@@ -26,9 +26,10 @@ starts (usually `http://localhost:5173`). Never commit real `.env` files.
 
 ## Frontend and API
 
-The React client provides patient registration and login, protected booking
-and appointment pages, a doctor-only lazy-loaded panel, and reusable
-appointment cards. Register at `/signup` with your own email and password;
+The React client has a branded landing page and logo, patient registration
+and login, protected booking and appointment pages, a doctor-only lazy-loaded
+panel, and reusable appointment cards. The landing page is `/`, login is
+`/login`, and signup is `/signup`. Register with your own email and password;
 there are no default login credentials. Registration always creates a
 patient account. To test doctor-only endpoints, register an account and
 promote its `role` to `doctor` in the local `medislot` MongoDB database, then
@@ -87,12 +88,12 @@ Production build output before and after splitting `DoctorPanel` with
 
 | Build | Main JavaScript | DoctorPanel JavaScript |
 | --- | ---: | ---: |
-| Before lazy loading | 197.18 kB (64.33 kB gzip), includes DoctorPanel | Not split |
-| After lazy loading | 198.25 kB (64.82 kB gzip) | 0.32 kB (0.22 kB gzip), separate chunk |
+| Before lazy loading | 204.90 kB (66.18 kB gzip), includes DoctorPanel | Not split |
+| After lazy loading | 205.97 kB (66.68 kB gzip) | 0.32 kB (0.22 kB gzip), separate chunk |
 
 The lazy build emits the doctor panel separately, so the component is fetched
 only when its route is opened. Because the panel is small, this split increases
-the main bundle by 1.07 kB (0.49 kB gzip) in this build; lazy loading provides
+the main bundle by 1.07 kB (0.50 kB gzip) in this build; lazy loading provides
 route isolation rather than a total bundle-size reduction here. A DevTools
 Slow 3G network capture still needs to be collected for the examination
 evidence.

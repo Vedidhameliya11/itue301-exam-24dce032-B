@@ -4,7 +4,7 @@ import { useAuth } from "../context/AuthContext.jsx";
 export default function ProtectedRoute({ children, requiredRole }) {
   const { token, role } = useAuth();
 
-  if (!token) return <Navigate to="/" replace />;
+  if (!token) return <Navigate to="/login" replace />;
   if (requiredRole && role !== requiredRole) {
     return <Navigate to="/my-appointments" replace />;
   }

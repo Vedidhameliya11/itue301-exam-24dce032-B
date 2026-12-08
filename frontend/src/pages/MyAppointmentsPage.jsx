@@ -35,7 +35,7 @@ export default function MyAppointmentsPage() {
       } catch (requestError) {
         if (requestError.status === 401) {
           logout();
-          navigate("/", { replace: true });
+          navigate("/login", { replace: true });
           return;
         }
         if (active) {
@@ -90,7 +90,7 @@ export default function MyAppointmentsPage() {
     } catch (requestError) {
       if (requestError.status === 401) {
         logout();
-        navigate("/", { replace: true });
+        navigate("/login", { replace: true });
       } else {
         setCancelError(
           requestError.message || "Unable to cancel this appointment.",

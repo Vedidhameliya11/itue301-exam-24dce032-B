@@ -76,6 +76,14 @@ async function listMyAppointments(req, res) {
   return res.json({ success: true, appointments });
 }
 
+async function listDoctorAppointments(req, res) {
+  const appointments = await Appointment.find()
+    .sort({ date: 1, timeSlot: 1 })
+    .populate("doctorId", "name specialization")
+    .populate("patientId", "name");
+  return res.json({ success: true, appointments });
+}
+
 async function cancelAppointment(req, res, next) {
   const appointment = await Appointment.findById(req.params.id);
   if (!appointment) return next(new AppError(404, "Appointment not found."));
@@ -98,7 +106,7 @@ async function advanceAppointmentStatus(req, res, next) {
 
   const currentIndex = STATUS_FLOW.indexOf(appointment.status);
   const nextStatus = STATUS_FLOW[currentIndex + 1];
-  if (!nextStatus || req.body?.status !== nextStatus) {
+  if (currentIndex < 0 || !nextStatus || req.body?.status !== nextStatus) {
     return next(
       new AppError(
         400,
@@ -110,6 +118,7 @@ async function advanceAppointmentStatus(req, res, next) {
   appointment.status = nextStatus;
   await appointment.save();
   await appointment.populate("doctorId", "name specialization");
+  await appointment.populate("patientId", "name");
   return res.json({ success: true, appointment });
 }
 
@@ -117,5 +126,6 @@ module.exports = {
   advanceAppointmentStatus,
   cancelAppointment,
   createAppointment,
+  listDoctorAppointments,
   listMyAppointments,
 };

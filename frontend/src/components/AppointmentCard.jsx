@@ -6,6 +6,12 @@ const STATUS_CLASSES = {
   cancelled: "status-cancelled",
 };
 
+const NEXT_STATUS_ACTIONS = {
+  booked: { status: "checked-in", label: "Check in patient" },
+  "checked-in": { status: "in-consultation", label: "Start consultation" },
+  "in-consultation": { status: "completed", label: "Complete appointment" },
+};
+
 function formatDate(value) {
   if (!value) return "—";
   const dateText = String(value).slice(0, 10);
@@ -25,15 +31,24 @@ function formatStatus(status) {
 
 export default function AppointmentCard({
   appointmentNo,
+  appointmentId,
   doctorName,
+  patientName,
   date,
   timeSlot,
   visitType,
   status,
   fee,
   onCancel,
+  onAdvanceStatus,
+  updating = false,
+  disabled = false,
 }) {
   const statusClass = STATUS_CLASSES[status] || "status-cancelled";
+  const nextStatusAction = NEXT_STATUS_ACTIONS[status];
+  const hasActions =
+    (status === "booked" && onCancel) ||
+    (onAdvanceStatus && nextStatusAction);
 
   return (
     <article className="appointment-card">
@@ -46,6 +61,12 @@ export default function AppointmentCard({
           <dt>Doctor</dt>
           <dd>{doctorName || "—"}</dd>
         </div>
+        {patientName && (
+          <div>
+            <dt>Patient</dt>
+            <dd>{patientName}</dd>
+          </div>
+        )}
         <div>
           <dt>Date</dt>
           <dd>{formatDate(date)}</dd>
@@ -66,14 +87,30 @@ export default function AppointmentCard({
           <dd>₹{Number(fee || 0).toLocaleString("en-IN")}</dd>
         </div>
       </dl>
-      {status === "booked" && (
-        <button
-          className="button button--danger"
-          onClick={() => onCancel(appointmentNo)}
-          type="button"
-        >
-          Cancel
-        </button>
+      {hasActions && (
+        <div className="appointment-actions">
+          {status === "booked" && onCancel && (
+            <button
+              className="button button--danger"
+              onClick={() => onCancel(appointmentNo)}
+              type="button"
+            >
+              Cancel
+            </button>
+          )}
+          {onAdvanceStatus && nextStatusAction && (
+            <button
+              className="button"
+              disabled={disabled || updating}
+              onClick={() =>
+                onAdvanceStatus(appointmentId, nextStatusAction.status)
+              }
+              type="button"
+            >
+              {updating ? "Updating…" : nextStatusAction.label}
+            </button>
+          )}
+        </div>
       )}
     </article>
   );

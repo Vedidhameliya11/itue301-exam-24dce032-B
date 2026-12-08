@@ -3,6 +3,7 @@ const {
   advanceAppointmentStatus,
   cancelAppointment,
   createAppointment,
+  listDoctorAppointments,
   listMyAppointments,
 } = require("../controllers/appointmentController");
 const authGuard = require("../middleware/authGuard");
@@ -19,6 +20,12 @@ router.post(
   createAppointment,
 );
 router.get("/my", authGuard, authorize("patient"), listMyAppointments);
+router.get(
+  "/doctor",
+  authGuard,
+  authorize("doctor"),
+  listDoctorAppointments,
+);
 router.patch(
   "/:id/cancel",
   authGuard,

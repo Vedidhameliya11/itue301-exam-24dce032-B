@@ -29,12 +29,12 @@ starts (usually `http://localhost:5173`). Never commit real `.env` files.
 
 The React client has a branded landing page and logo, patient registration
 and login, protected booking and appointment pages, a doctor-only lazy-loaded
-panel, and reusable appointment cards. The landing page is `/`, login is
-`/login`, and signup is `/signup`. Register with your own email and password;
-there are no default login credentials. Registration always creates a
-patient account. To test doctor-only endpoints, register an account and
-promote its `role` to `doctor` in the local `medislot` MongoDB database, then
-log in again to receive a token with the updated role.
+panel with sequential status controls, and reusable appointment cards. The
+landing page is `/`, login is `/login`, and signup is `/signup`. Register with
+your own email and password; there are no default login credentials.
+Registration always creates a patient account. To test doctor-only endpoints,
+register an account and promote its `role` to `doctor` in the local `medislot`
+MongoDB database, then log in again to receive a token with the updated role.
 
 | Method | Endpoint | Access | Purpose |
 | --- | --- | --- | --- |
@@ -45,6 +45,7 @@ log in again to receive a token with the updated role.
 | `PATCH` | `/api/v1/doctors/:id` | Doctor | Toggle doctor availability |
 | `POST` | `/api/v1/appointments` | Patient | Book an appointment |
 | `GET` | `/api/v1/appointments/my` | Patient | List the signed-in patient's appointments |
+| `GET` | `/api/v1/appointments/doctor` | Doctor | List appointments for the doctor workspace |
 | `PATCH` | `/api/v1/appointments/:id/cancel` | Patient | Cancel an owned appointment |
 | `PATCH` | `/api/v1/appointments/:id/status` | Doctor | Advance appointment status |
 

@@ -344,6 +344,42 @@ a:focus-visible {
   gap: 1rem;
 }
 
+.appointment-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin-top: 1rem;
+}
+
+.doctor-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin: 0 0 1.5rem;
+}
+
+.doctor-stat {
+  padding: 1rem 1.2rem;
+  border: 1px solid #e1ece7;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(23 52 60 / 4%);
+}
+
+.doctor-stat span {
+  display: block;
+  margin-bottom: 0.2rem;
+  color: #708285;
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
+.doctor-stat strong {
+  color: #214148;
+  font-size: 1.55rem;
+  letter-spacing: -0.04em;
+}
+
 .appointment-card__top {
   display: flex;
   align-items: center;
@@ -1036,6 +1072,18 @@ a:focus-visible {
 }
 
 @media (max-width: 560px) {
+  .doctor-stats {
+    gap: 0.5rem;
+  }
+
+  .doctor-stat {
+    padding: 0.8rem 0.65rem;
+  }
+
+  .doctor-stat span {
+    font-size: 0.7rem;
+  }
+
   .home-page {
     width: min(100% - 2rem, 1160px);
   }

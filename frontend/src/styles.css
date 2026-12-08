@@ -108,6 +108,17 @@ h1 {
   color: #64778a;
 }
 
+.signup-prompt {
+  margin: 1.25rem 0 0;
+  color: #64778a;
+  text-align: center;
+}
+
+.signup-prompt a {
+  color: #087c8f;
+  font-weight: 750;
+}
+
 .form-stack {
   display: grid;
   gap: 1rem;

@@ -6,6 +6,7 @@ import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import BookAppointmentPage from "./pages/BookAppointmentPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import MyAppointmentsPage from "./pages/MyAppointmentsPage.jsx";
+import SignupPage from "./pages/SignupPage.jsx";
 
 const DoctorPanel = lazy(() => import("./pages/DoctorPanel.jsx"));
 
@@ -16,6 +17,7 @@ export default function App() {
       <main className="page-shell">
         <Routes>
           <Route path="/" element={<LoginPage />} />
+          <Route path="/signup" element={<SignupPage />} />
           <Route
             path="/book"
             element={

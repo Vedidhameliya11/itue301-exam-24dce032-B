@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 
 export default function LoginPage() {
   const { token, login } = useAuth();
+  const location = useLocation();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -31,6 +32,9 @@ export default function LoginPage() {
       <p className="eyebrow">MediSlot Clinic</p>
       <h1>Welcome back</h1>
       <p className="muted">Log in to book and manage clinic appointments.</p>
+      {location.state?.message && (
+        <p className="success-message" role="status">{location.state.message}</p>
+      )}
       <form className="form-stack" onSubmit={handleSubmit}>
         <label>
           Email
@@ -57,6 +61,9 @@ export default function LoginPage() {
           {loading ? "Logging in…" : "Log in"}
         </button>
       </form>
+      <p className="signup-prompt">
+        New to MediSlot? <Link to="/signup">Create a patient account</Link>
+      </p>
     </section>
   );
 }

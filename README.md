@@ -11,24 +11,74 @@ ITUE301 practical examination.
 ## Run locally
 
 1. Install Node.js and MongoDB.
-2. Copy `.env.example` to `backend/.env` and set `MONGO_URI` and
-   `JWT_SECRET`.
-3. In `backend/`, run `npm install`, then `npm start`.
+2. Copy `.env.example` to `backend/.env`. Set a private, random `JWT_SECRET`
+   and confirm `MONGO_URI` points to your MongoDB instance.
+3. In `backend/`, run `npm install`, then `npm run seed`, then `npm start`.
+   The seed command upserts three sample doctors, including one unavailable
+   doctor.
 4. Create `frontend/.env.local` with
    `VITE_API_URL=http://localhost:5000/api/v1`.
 5. In `frontend/`, run `npm install`, then `npm run dev`.
 
 The backend listens on port `5000` by default. The frontend consumes the
-doctors and appointment endpoints described in the examination tasks. Never
-commit real `.env` files.
+API at `http://localhost:5000/api/v1`; Vite prints the frontend URL when it
+starts (usually `http://localhost:5173`). Never commit real `.env` files.
 
 ## Frontend and API
 
-The React client provides login, protected booking and appointment pages, a
-doctor-only lazy-loaded panel, and reusable appointment cards. It expects the
-Express API to provide `POST /api/v1/auth/login`, `GET /api/v1/doctors`,
-`GET /api/v1/appointments/my`, `POST /api/v1/appointments`, and
-`PATCH /api/v1/appointments/:id/cancel`.
+The React client provides patient registration and login, protected booking
+and appointment pages, a doctor-only lazy-loaded panel, and reusable
+appointment cards. Register at `/signup` with your own email and password;
+there are no default login credentials. Registration always creates a
+patient account. To test doctor-only endpoints, register an account and
+promote its `role` to `doctor` in the local `medislot` MongoDB database, then
+log in again to receive a token with the updated role.
+
+| Method | Endpoint | Access | Purpose |
+| --- | --- | --- | --- |
+| `GET` | `/api/v1/health` | Public | API health check |
+| `POST` | `/api/v1/auth/register` | Public | Register a patient |
+| `POST` | `/api/v1/auth/login` | Public | Log in and receive a one-hour JWT |
+| `GET` | `/api/v1/doctors` | Public | List doctors (`X-Cache: MISS` or `HIT`) |
+| `PATCH` | `/api/v1/doctors/:id` | Doctor | Toggle doctor availability |
+| `POST` | `/api/v1/appointments` | Patient | Book an appointment |
+| `GET` | `/api/v1/appointments/my` | Patient | List the signed-in patient's appointments |
+| `PATCH` | `/api/v1/appointments/:id/cancel` | Patient | Cancel an owned appointment |
+| `PATCH` | `/api/v1/appointments/:id/status` | Doctor | Advance appointment status |
+
+Appointment input is validated before database access. The API calculates
+video consultation fees, prevents booking an occupied active slot, restricts
+cancellation to the appointment owner, and allows doctors to move appointment
+status forward only.
+
+## API design and caching
+
+The API follows Richardson Maturity Model Level 2: it exposes resource-based
+URLs, uses HTTP methods for actions, and returns meaningful HTTP status codes.
+It does not implement hypermedia controls, so it is not Level 3.
+
+The doctors list is cached in-process for 60 seconds. Three repeated local
+smoke-test requests of each type produced these request-logger timings:
+
+| Cache result | Samples (ms) | Average (ms) |
+| --- | --- | ---: |
+| `MISS` | 5.58, 2.90, 3.74 | 4.07 |
+| `HIT` | 0.57, 0.51, 1.07 | 0.72 |
+
+This local run shows cache hits averaging about 5.7 times faster; timings vary
+by machine and load. A doctor availability update invalidates the cache.
+
+Appointment creation emits a reminder event without waiting for the reminder
+timer. In the local verification log, `[POST] /api/v1/appointments [201]`
+completed in `46.40 ms`, followed by the matching `[REMINDER] done` log about
+two seconds after `[REMINDER] start`.
+
+For horizontal scaling, each process would otherwise have its own NodeCache,
+so replace it with a shared cache such as Redis and coordinate invalidation.
+The in-process event emitter is not shared or durable; use a message broker
+and worker queue for reminders. Keep API instances stateless and enforce slot
+uniqueness/reservation atomically in the database to prevent cross-instance
+booking races.
 
 ## Doctor panel bundle measurement
 
@@ -37,8 +87,12 @@ Production build output before and after splitting `DoctorPanel` with
 
 | Build | Main JavaScript | DoctorPanel JavaScript |
 | --- | ---: | ---: |
-| Before lazy loading | 195.19 kB (63.88 kB gzip) | Included in main bundle |
-| After lazy loading | 196.26 kB (64.36 kB gzip) | 0.32 kB (0.22 kB gzip), separate chunk |
+| Before lazy loading | 197.18 kB (64.33 kB gzip), includes DoctorPanel | Not split |
+| After lazy loading | 198.25 kB (64.82 kB gzip) | 0.32 kB (0.22 kB gzip), separate chunk |
 
-The lazy build emits `DoctorPanel-BKHpl4i9.js` separately. The DevTools
-Slow 3G network capture is still to be collected after the API is running.
+The lazy build emits the doctor panel separately, so the component is fetched
+only when its route is opened. Because the panel is small, this split increases
+the main bundle by 1.07 kB (0.49 kB gzip) in this build; lazy loading provides
+route isolation rather than a total bundle-size reduction here. A DevTools
+Slow 3G network capture still needs to be collected for the examination
+evidence.

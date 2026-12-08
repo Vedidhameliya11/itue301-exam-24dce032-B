@@ -12,6 +12,7 @@ const User = require("./models/User");
 
 const SAMPLE_PATIENT_EMAIL = "seed.patient@medislot.local";
 const DEMO_APPOINTMENT_COUNT = 20;
+const SAMPLE_APPOINTMENT_TIMESTAMP = "1796720809862";
 
 const doctors = [
   {
@@ -102,6 +103,48 @@ const DEMO_STATUSES = [
   "completed",
 ];
 
+function sampleAppointmentNumber(index) {
+  return `MS${SAMPLE_APPOINTMENT_TIMESTAMP}${String(index + 1000).padStart(4, "0")}`;
+}
+
+async function normalizeSampleAppointmentNumbers() {
+  const legacyAppointments = await Appointment.find({
+    appointmentNo: /^MS-DEMO-\d{4}$/,
+  }).select("appointmentNo");
+  const updates = legacyAppointments.map((appointment) => {
+    const index = Number(
+      appointment.appointmentNo.slice("MS-DEMO-".length),
+    ) - 1;
+    if (index < 0 || index >= DEMO_APPOINTMENT_COUNT) {
+      throw new Error(`Unexpected legacy sample appointment number: ${appointment.appointmentNo}`);
+    }
+    return {
+      appointment,
+      appointmentNo: sampleAppointmentNumber(index),
+    };
+  });
+
+  const targetNumbers = updates.map(({ appointmentNo }) => appointmentNo);
+  const conflictingRecords = await Appointment.countDocuments({
+    appointmentNo: { $in: targetNumbers },
+    _id: { $nin: updates.map(({ appointment }) => appointment._id) },
+  });
+  if (conflictingRecords > 0) {
+    throw new Error("A sample appointment number conflicts with an existing record.");
+  }
+
+  for (const { appointment, appointmentNo } of updates) {
+    const result = await Appointment.updateOne(
+      { _id: appointment._id, appointmentNo: appointment.appointmentNo },
+      { $set: { appointmentNo } },
+      { runValidators: true },
+    );
+    if (result.modifiedCount !== 1) {
+      throw new Error(`Could not update appointment ${appointment._id}.`);
+    }
+  }
+}
+
 async function getSamplePatient() {
   let patient = await User.findOne({ email: SAMPLE_PATIENT_EMAIL });
   if (!patient) {
@@ -143,7 +186,7 @@ async function seedAppointments(patient, seededDoctors) {
 
     const doctor = availableDoctors[index % availableDoctors.length];
     const visitType = index % 2 === 0 ? "in-person" : "video";
-    const appointmentNo = `MS-DEMO-${String(index + 1).padStart(4, "0")}`;
+    const appointmentNo = sampleAppointmentNumber(index);
     const fee =
       visitType === "video"
         ? Math.round(doctor.consultationFee * 0.8)
@@ -185,6 +228,7 @@ async function seedData() {
       name: { $in: doctors.map((doctor) => doctor.name) },
     });
     const patient = await getSamplePatient();
+    await normalizeSampleAppointmentNumbers();
     await seedAppointments(patient, seededDoctors);
 
     console.log(

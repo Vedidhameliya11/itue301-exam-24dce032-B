@@ -2,6 +2,7 @@ require("dotenv").config();
 
 const app = require("./app");
 const connectDatabase = require("./config/database");
+const migrateCollections = require("./config/migrateCollections");
 require("./listeners/reminderListener");
 
 async function startServer() {
@@ -10,6 +11,7 @@ async function startServer() {
   }
 
   await connectDatabase();
+  await migrateCollections();
 
   const port = Number(process.env.PORT) || 5000;
   app.listen(port, () => {

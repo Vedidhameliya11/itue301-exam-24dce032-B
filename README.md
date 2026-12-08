@@ -14,8 +14,9 @@ ITUE301 practical examination.
 2. Copy `.env.example` to `backend/.env`. Set a private, random `JWT_SECRET`
    and confirm `MONGO_URI` points to your MongoDB instance.
 3. In `backend/`, run `npm install`, then `npm run seed`, then `npm start`.
-   The seed command upserts three sample doctors, including one unavailable
-   doctor.
+   The seed command upserts 13 doctors, creates 20 demo appointments and a
+   sample patient if needed, and migrates legacy plural collection names
+   without discarding existing records.
 4. Create `frontend/.env.local` with
    `VITE_API_URL=http://localhost:5000/api/v1`.
 5. In `frontend/`, run `npm install`, then `npm run dev`.
@@ -51,6 +52,11 @@ Appointment input is validated before database access. The API calculates
 video consultation fees, prevents booking an occupied active slot, restricts
 cancellation to the appointment owner, and allows doctors to move appointment
 status forward only.
+
+The physical MongoDB collection names are exactly `User`, `Doctor`, and
+`Appointment`. User roles are `patient`, `doctor`, and `admin`; passwords are
+stored as hashes. The seed patient's random password is not available for
+login; create a normal patient account through `/signup`.
 
 ## API design and caching
 

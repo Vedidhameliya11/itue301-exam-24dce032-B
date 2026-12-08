@@ -29,30 +29,37 @@ starts (usually `http://localhost:5173`). Never commit real `.env` files.
 
 The React client has a branded landing page and logo, patient registration
 and login, protected booking and appointment pages, a doctor-only lazy-loaded
-panel with sequential status controls, and reusable appointment cards. The
-landing page is `/`, login is `/login`, and signup is `/signup`. Register with
-your own email and password; there are no default login credentials.
-Registration always creates a patient account. To test doctor-only endpoints,
-register an account and promote its `role` to `doctor` in the local `medislot`
-MongoDB database, then log in again to receive a token with the updated role.
+panel with sequential status controls, an admin-only doctor application review
+page, and reusable appointment cards. The landing page is `/`, login is
+`/login`, and signup is `/signup`. Patients can register directly; doctor
+applicants provide a specialization and consultation fee, then wait for admin
+approval before receiving the doctor role and a linked Doctor profile.
+
+To provision the first admin, create a normal patient account and, from
+`backend/`, run `npm run promote-admin -- your-email@example.com`. Log out and
+back in, then use the Admin panel to approve or reject doctor applications.
+Approved doctors must log in again to access `/doctor`; their queue and status
+updates are scoped to their linked Doctor profile.
 
 | Method | Endpoint | Access | Purpose |
 | --- | --- | --- | --- |
 | `GET` | `/api/v1/health` | Public | API health check |
-| `POST` | `/api/v1/auth/register` | Public | Register a patient |
+| `POST` | `/api/v1/auth/register` | Public | Register a patient or submit a doctor application |
 | `POST` | `/api/v1/auth/login` | Public | Log in and receive a one-hour JWT |
+| `GET` | `/api/v1/admin/doctor-applications` | Admin | List pending doctor applications |
+| `PATCH` | `/api/v1/admin/doctor-applications/:userId` | Admin | Approve or reject a doctor application |
 | `GET` | `/api/v1/doctors` | Public | List doctors (`X-Cache: MISS` or `HIT`) |
-| `PATCH` | `/api/v1/doctors/:id` | Doctor | Toggle doctor availability |
+| `PATCH` | `/api/v1/doctors/:id` | Approved Doctor | Toggle own doctor profile availability |
 | `POST` | `/api/v1/appointments` | Patient | Book an appointment |
 | `GET` | `/api/v1/appointments/my` | Patient | List the signed-in patient's appointments |
-| `GET` | `/api/v1/appointments/doctor` | Doctor | List appointments for the doctor workspace |
+| `GET` | `/api/v1/appointments/doctor` | Approved Doctor | List appointments assigned to the signed-in doctor |
 | `PATCH` | `/api/v1/appointments/:id/cancel` | Patient | Cancel an owned appointment |
-| `PATCH` | `/api/v1/appointments/:id/status` | Doctor | Advance appointment status |
+| `PATCH` | `/api/v1/appointments/:id/status` | Approved Doctor | Advance status for an assigned appointment |
 
 Appointment input is validated before database access. The API calculates
 video consultation fees, prevents booking an occupied active slot, restricts
-cancellation to the appointment owner, and allows doctors to move appointment
-status forward only.
+cancellation to the appointment owner, and allows approved doctors to move
+only their assigned appointments forward one status at a time.
 
 The physical MongoDB collection names are exactly `User`, `Doctor`, and
 `Appointment`. User roles are `patient`, `doctor`, and `admin`; passwords are

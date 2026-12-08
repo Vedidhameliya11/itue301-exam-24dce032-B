@@ -9,6 +9,7 @@ import MyAppointmentsPage from "./pages/MyAppointmentsPage.jsx";
 import SignupPage from "./pages/SignupPage.jsx";
 
 const DoctorPanel = lazy(() => import("./pages/DoctorPanel.jsx"));
+const AdminPanel = lazy(() => import("./pages/AdminPanel.jsx"));
 
 export default function App() {
   const isHomePage = useLocation().pathname === "/";
@@ -24,7 +25,7 @@ export default function App() {
           <Route
             path="/book"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute requiredRole="patient">
                 <BookAppointmentPage />
               </ProtectedRoute>
             }
@@ -32,8 +33,24 @@ export default function App() {
           <Route
             path="/my-appointments"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute requiredRole="patient">
                 <MyAppointmentsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute requiredRole="admin">
+                <Suspense
+                  fallback={
+                    <p className="notice" role="status">
+                      Loading administration tools…
+                    </p>
+                  }
+                >
+                  <AdminPanel />
+                </Suspense>
               </ProtectedRoute>
             }
           />

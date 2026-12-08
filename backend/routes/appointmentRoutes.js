@@ -8,6 +8,7 @@ const {
 } = require("../controllers/appointmentController");
 const authGuard = require("../middleware/authGuard");
 const authorize = require("../middleware/authorize");
+const doctorProfileGuard = require("../middleware/doctorProfileGuard");
 const validateAppointment = require("../middleware/validateAppointment");
 
 const router = express.Router();
@@ -24,6 +25,7 @@ router.get(
   "/doctor",
   authGuard,
   authorize("doctor"),
+  doctorProfileGuard,
   listDoctorAppointments,
 );
 router.patch(
@@ -36,6 +38,7 @@ router.patch(
   "/:id/status",
   authGuard,
   authorize("doctor"),
+  doctorProfileGuard,
   advanceAppointmentStatus,
 );
 

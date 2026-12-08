@@ -13,9 +13,14 @@ export default function NavBar() {
       <nav className="main-nav" aria-label="Main navigation">
         {token ? (
           <>
-            <NavLink to="/book">Book appointment</NavLink>
-            <NavLink to="/my-appointments">My appointments</NavLink>
+            {role === "patient" && (
+              <>
+                <NavLink to="/book">Book appointment</NavLink>
+                <NavLink to="/my-appointments">My appointments</NavLink>
+              </>
+            )}
             {role === "doctor" && <NavLink to="/doctor">Doctor panel</NavLink>}
+            {role === "admin" && <NavLink to="/admin">Admin panel</NavLink>}
             <button className="link-button" onClick={logout} type="button">
               Log out
             </button>

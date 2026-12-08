@@ -381,6 +381,71 @@ a:focus-visible {
   letter-spacing: -0.04em;
 }
 
+.doctor-application-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.doctor-application {
+  padding: 1.4rem;
+  border: 1px solid #e1ece7;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 12px 30px rgb(23 52 60 / 5%);
+}
+
+.doctor-application__heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.doctor-application__heading h2 {
+  margin: 0 0 0.25rem;
+  color: #17343c;
+  font-size: 1.15rem;
+}
+
+.doctor-application__heading p {
+  margin: 0;
+  color: #50656b;
+  overflow-wrap: anywhere;
+}
+
+.application-status {
+  flex: 0 0 auto;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  color: #82500c;
+  background: #fff2d6;
+  font-size: 0.8rem;
+  font-weight: 750;
+}
+
+.application-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1rem;
+  margin: 1.25rem 0;
+}
+
+.application-details dt {
+  margin-bottom: 0.3rem;
+  color: #50656b;
+  font-size: 0.8rem;
+  font-weight: 750;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+}
+
+.application-details dd {
+  margin: 0;
+  color: #1e3b42;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
 .appointment-card__top {
   display: flex;
   align-items: center;
@@ -1090,6 +1155,10 @@ a:focus-visible {
 }
 
 @media (max-width: 560px) {
+  .doctor-application__heading {
+    flex-direction: column;
+  }
+
   .doctor-stats {
     gap: 0.5rem;
   }

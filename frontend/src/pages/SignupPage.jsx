@@ -5,10 +5,13 @@ import { apiRequest, extractRecord } from "../services/api.js";
 export default function SignupPage() {
   const navigate = useNavigate();
   const [form, setForm] = useState({
+    accountType: "patient",
     name: "",
     email: "",
     phone: "",
     password: "",
+    specialization: "",
+    consultationFee: "",
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -25,12 +28,22 @@ export default function SignupPage() {
     try {
       const payload = await apiRequest("/auth/register", {
         method: "POST",
-        body: form,
+        body: {
+          ...form,
+          ...(form.accountType === "doctor"
+            ? { consultationFee: Number(form.consultationFee) }
+            : {}),
+        },
       });
       extractRecord(payload, "user");
       navigate("/login", {
         replace: true,
-        state: { message: "Account created. Log in to continue." },
+        state: {
+          message:
+            form.accountType === "doctor"
+              ? "Doctor application submitted for admin review. You can log in while it is pending."
+              : "Account created. Log in to continue.",
+        },
       });
     } catch (requestError) {
       setError(requestError.message || "Unable to create your account.");
@@ -42,9 +55,22 @@ export default function SignupPage() {
   return (
     <section className="panel auth-panel">
       <p className="eyebrow">MediSlot Clinic</p>
-      <h1>Create a patient account</h1>
-      <p className="muted">Register to book and manage appointments.</p>
+      <h1>Create an account</h1>
+      <p className="muted">
+        Patients can book appointments. Doctor access is enabled after admin approval.
+      </p>
       <form className="form-stack" onSubmit={handleSubmit}>
+        <label>
+          Account type
+          <select
+            name="accountType"
+            onChange={updateField}
+            value={form.accountType}
+          >
+            <option value="patient">Patient</option>
+            <option value="doctor">Doctor (requires approval)</option>
+          </select>
+        </label>
         <label>
           Full name
           <input
@@ -80,6 +106,32 @@ export default function SignupPage() {
             value={form.phone}
           />
         </label>
+        {form.accountType === "doctor" && (
+          <>
+            <label>
+              Specialization
+              <input
+                autoComplete="organization-title"
+                name="specialization"
+                onChange={updateField}
+                required
+                value={form.specialization}
+              />
+            </label>
+            <label>
+              Consultation fee (₹100–₹5000)
+              <input
+                max="5000"
+                min="100"
+                name="consultationFee"
+                onChange={updateField}
+                required
+                type="number"
+                value={form.consultationFee}
+              />
+            </label>
+          </>
+        )}
         <label>
           Password
           <input

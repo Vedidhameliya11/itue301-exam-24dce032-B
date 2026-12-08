@@ -30,6 +30,27 @@ const userSchema = new mongoose.Schema(
       enum: ["patient", "doctor", "admin"],
       default: "patient",
     },
+    doctorId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Doctor",
+      default: null,
+    },
+    doctorApplication: {
+      status: {
+        type: String,
+        enum: ["pending", "approving", "approved", "rejected"],
+      },
+      specialization: {
+        type: String,
+        trim: true,
+      },
+      consultationFee: {
+        type: Number,
+        min: [100, "Consultation fee must be at least 100."],
+        max: [5000, "Consultation fee cannot exceed 5000."],
+      },
+      submittedAt: Date,
+    },
   },
   { timestamps: true },
 );

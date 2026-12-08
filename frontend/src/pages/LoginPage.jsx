@@ -18,8 +18,14 @@ export default function LoginPage() {
     setLoading(true);
     setError("");
     try {
-      await login(email, password);
-      navigate("/my-appointments", { replace: true });
+      const authenticatedUser = await login(email, password);
+      const destination =
+        authenticatedUser.role === "doctor"
+          ? "/doctor"
+          : authenticatedUser.role === "admin"
+            ? "/admin"
+            : "/my-appointments";
+      navigate(destination, { replace: true });
     } catch (requestError) {
       setError(requestError.message || "Unable to log in. Please try again.");
     } finally {
@@ -62,7 +68,7 @@ export default function LoginPage() {
         </button>
       </form>
       <p className="signup-prompt">
-        New to MediSlot? <Link to="/signup">Create a patient account</Link>
+        New to MediSlot? <Link to="/signup">Create an account</Link>
       </p>
     </section>
   );

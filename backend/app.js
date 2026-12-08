@@ -1,5 +1,6 @@
 const cors = require("cors");
 const express = require("express");
+const adminRoutes = require("./routes/adminRoutes");
 const appointmentRoutes = require("./routes/appointmentRoutes");
 const authRoutes = require("./routes/authRoutes");
 const doctorRoutes = require("./routes/doctorRoutes");
@@ -20,6 +21,7 @@ app.get("/api/v1/health", (req, res) => {
   res.json({ success: true, status: "ok" });
 });
 app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/admin", adminRoutes);
 app.use("/api/v1/doctors", doctorRoutes);
 app.use("/api/v1/appointments", appointmentRoutes);
 

@@ -22,7 +22,13 @@ async function listDoctors(req, res) {
 }
 
 async function toggleDoctorAvailability(req, res, next) {
-  const doctor = await Doctor.findById(req.params.id);
+  if (String(req.user.doctorId) !== String(req.params.id)) {
+    return next(
+      new AppError(403, "You can only update your own doctor profile."),
+    );
+  }
+
+  const doctor = await Doctor.findById(req.user.doctorId);
   if (!doctor) return next(new AppError(404, "Doctor not found."));
 
   doctor.isAvailable = !doctor.isAvailable;

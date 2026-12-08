@@ -14,7 +14,7 @@ const STATUS_FILTERS = [
 ];
 
 export default function MyAppointmentsPage() {
-  const { token, logout } = useAuth();
+  const { token, logout, user } = useAuth();
   const navigate = useNavigate();
   const [appointments, setAppointments] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -138,6 +138,16 @@ export default function MyAppointmentsPage() {
         </div>
       </div>
 
+      {user?.doctorApplicationStatus === "pending" && (
+        <p className="notice" role="status">
+          Your doctor application is awaiting admin review. Doctor access is enabled after approval.
+        </p>
+      )}
+      {user?.doctorApplicationStatus === "rejected" && (
+        <p className="error-message" role="status">
+          Your doctor application was not approved. Contact the clinic administrator for more information.
+        </p>
+      )}
       {loading && <p className="notice" role="status">Loading appointments…</p>}
       {error && <p className="error-message" role="alert">{error}</p>}
       {cancelError && <p className="error-message" role="alert">{cancelError}</p>}

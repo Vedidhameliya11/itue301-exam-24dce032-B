@@ -5,6 +5,7 @@ const {
 } = require("../controllers/doctorController");
 const authGuard = require("../middleware/authGuard");
 const authorize = require("../middleware/authorize");
+const doctorProfileGuard = require("../middleware/doctorProfileGuard");
 
 const router = express.Router();
 
@@ -13,6 +14,7 @@ router.patch(
   "/:id",
   authGuard,
   authorize("doctor"),
+  doctorProfileGuard,
   toggleDoctorAvailability,
 );
 

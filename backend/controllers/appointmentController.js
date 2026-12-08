@@ -77,7 +77,7 @@ async function listMyAppointments(req, res) {
 }
 
 async function listDoctorAppointments(req, res) {
-  const appointments = await Appointment.find()
+  const appointments = await Appointment.find({ doctorId: req.user.doctorId })
     .sort({ date: 1, timeSlot: 1 })
     .populate("doctorId", "name specialization")
     .populate("patientId", "name");
@@ -103,6 +103,11 @@ async function cancelAppointment(req, res, next) {
 async function advanceAppointmentStatus(req, res, next) {
   const appointment = await Appointment.findById(req.params.id);
   if (!appointment) return next(new AppError(404, "Appointment not found."));
+  if (appointment.doctorId.toString() !== req.user.doctorId) {
+    return next(
+      new AppError(403, "You can only update appointments assigned to you."),
+    );
+  }
 
   const currentIndex = STATUS_FLOW.indexOf(appointment.status);
   const nextStatus = STATUS_FLOW[currentIndex + 1];
